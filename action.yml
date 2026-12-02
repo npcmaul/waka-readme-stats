@@ -14,8 +14,14 @@ inputs:
     default: ${{ github.token }}
 
   WAKATIME_API_KEY:
-    description: 'Your Wakatime API Key'
-    required: true
+    description: 'Your Wakatime API Key (optional for GitHub-only stats)'
+    required: false
+    default: ""
+
+  TIMEZONE:
+    description: 'IANA timezone used for commit time charts when WakaTime is not configured'
+    required: false
+    default: "Asia/Jakarta"
   
   WAKATIME_API_URL:
     description: 'Your Wakatime API URL'
@@ -219,7 +225,7 @@ inputs:
 
 runs:
   using: 'docker'
-  image: 'docker://wakareadmestats/waka-readme-stats:master'
+  image: 'Dockerfile'
 
 branding:
   icon: 'activity'

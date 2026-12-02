@@ -135,13 +135,16 @@ async def get_waka_time_stats(repositories: Dict, commit_dates: Dict) -> str:
     DBM.i("Adding short WakaTime stats...")
     stats = str()
 
-    data = await DM.get_remote_json("waka_latest")
-    if data is None:
-        DBM.p("WakaTime data unavailable!")
-        return stats
+    data = await DM.get_remote_json("waka_latest") if (EM.MOCK_WAKATIME or EM.WAKATIME_API_KEY) else None
+    time_zone = data["data"]["timezone"] if data is not None else EM.TIMEZONE
     if EM.SHOW_COMMIT or EM.SHOW_DAYS_OF_WEEK:  # if any on flag is turned on then we need to calculate the data and print accordingly
         DBM.i("Adding user commit day time info...")
-        stats += f"{await make_commit_day_time_list(data['data']['timezone'], repositories, commit_dates)}\n\n"
+        stats += f"{await make_commit_day_time_list(time_zone, repositories, commit_dates)}\n\n"
+
+    if data is None:
+        if EM.MOCK_WAKATIME or EM.WAKATIME_API_KEY:
+            DBM.p("WakaTime data unavailable!")
+        return stats
 
     if EM.SHOW_TIMEZONE or EM.SHOW_LANGUAGE or EM.SHOW_EDITORS or EM.SHOW_PROJECTS or EM.SHOW_OS:
         no_activity = FM.t("No Activity Tracked This Week")

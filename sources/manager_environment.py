@@ -25,13 +25,12 @@ class EnvironmentManager:
 
     # stats for the author or the one with the token
     GH_USER = getenv("INPUT_GH_USER", "").strip()
-    WAKATIME_API_KEY = getenv("INPUT_WAKATIME_API_KEY", "")
+    WAKATIME_API_KEY = getenv("INPUT_WAKATIME_API_KEY", "").strip()
     WAKATIME_API_URL = getenv("INPUT_WAKATIME_API_URL", "https://wakatime.com/api/v1/")
     if not WAKATIME_API_URL.endswith("/"):
         WAKATIME_API_URL += "/"
 
-    if not MOCK_WAKATIME and WAKATIME_API_KEY == "":
-        raise KeyError("Missing required secret: INPUT_WAKATIME_API_KEY")
+    TIMEZONE = getenv("INPUT_TIMEZONE", "Asia/Jakarta").strip() or "Asia/Jakarta"
 
     SECTION_NAME = getenv("INPUT_SECTION_NAME", "waka")
     PULL_BRANCH_NAME = getenv("INPUT_PULL_BRANCH_NAME", "")
