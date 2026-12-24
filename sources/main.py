@@ -110,14 +110,6 @@ def make_ai_coding_stats(data: Dict) -> str:
     stats += f"💵 {FM.t('Estimated AI Cost') % f'{ai_cost:.2f}'}\n\n"
     stats += f"🧠 {FM.t('AI Sessions and Prompts') % (ai_sessions, ai_prompts)}\n\n"
 
-    ai_model_breakdown = data["data"].get("ai_model_breakdown", [])
-    if ai_model_breakdown:
-        total_lines = sum(model["lines"] for model in ai_model_breakdown) or 1
-        names = [model["name"] for model in ai_model_breakdown]
-        texts = [f"{intcomma(model['lines'])} lines" for model in ai_model_breakdown]
-        percents = [round(model["lines"] / total_lines * 100, 2) for model in ai_model_breakdown]
-        stats += f"{make_list(names=names, texts=texts, percents=percents)}\n\n"
-
     stats += f"{make_ai_coding_insights(ai_written_percent, prompt_length_avg, prompts_per_session, manual_touch_percent)}\n"
 
     return f"{stats[:-1]}```\n\n"
@@ -138,7 +130,7 @@ async def get_waka_time_stats(repositories: Dict, commit_dates: Dict) -> str:
     data = await DM.get_remote_json("waka_latest") if (EM.MOCK_WAKATIME or EM.WAKATIME_API_KEY) else None
     time_zone = data["data"]["timezone"] if data is not None else EM.TIMEZONE
 
-    if data is not None and (EM.SHOW_TIMEZONE or EM.SHOW_LANGUAGE or EM.SHOW_EDITORS or EM.SHOW_PROJECTS or EM.SHOW_OS):
+    if data is not None and (EM.SHOW_TIMEZONE or EM.SHOW_LANGUAGE or EM.SHOW_PROJECTS or EM.SHOW_OS):
         no_activity = FM.t("No Activity Tracked This Week")
         if EM.BAR_STYLE == "svg":
             stats += f"📊 **{FM.t('This Week I Spend My Time On')}** \n\n"
@@ -154,11 +146,6 @@ async def get_waka_time_stats(repositories: Dict, commit_dates: Dict) -> str:
             DBM.i("Adding user top languages info...")
             lang_list = no_activity if len(data["data"]["languages"]) == 0 else make_list(data["data"]["languages"])
             stats += f"💬 {FM.t('Languages')}: \n{lang_list}\n\n"
-
-        if EM.SHOW_EDITORS:
-            DBM.i("Adding user editors info...")
-            edit_list = no_activity if len(data["data"]["editors"]) == 0 else make_list(data["data"]["editors"])
-            stats += f"🔥 {FM.t('Editors')}: \n{edit_list}\n\n"
 
         if EM.SHOW_PROJECTS:
             DBM.i("Adding user projects info...")
@@ -177,13 +164,22 @@ async def get_waka_time_stats(repositories: Dict, commit_dates: Dict) -> str:
     elif data is None and (EM.MOCK_WAKATIME or EM.WAKATIME_API_KEY):
         DBM.p("WakaTime data unavailable!")
 
-    if EM.SHOW_COMMIT:
-        DBM.i("Adding user commit time-of-day info...")
-        stats += f"{await make_commit_day_time_list(time_zone, repositories, commit_dates, include_commit=True, include_days_of_week=False)}\n"
-
     if data is not None and EM.SHOW_AI_CODING:
         DBM.i("Adding AI coding stats...")
         stats += make_ai_coding_stats(data)
+
+    if data is not None and EM.SHOW_EDITORS:
+        DBM.i("Adding user editors info...")
+        no_activity = FM.t("No Activity Tracked This Week")
+        edit_list = no_activity if len(data["data"]["editors"]) == 0 else make_list(data["data"]["editors"])
+        if EM.BAR_STYLE == "svg":
+            stats += f"🔥 **{FM.t('Editors')}** \n\n{edit_list}\n\n"
+        else:
+            stats += f"🔥 **{FM.t('Editors')}** \n\n```text\n{edit_list}\n```\n\n"
+
+    if EM.SHOW_COMMIT:
+        DBM.i("Adding user commit time-of-day info...")
+        stats += f"{await make_commit_day_time_list(time_zone, repositories, commit_dates, include_commit=True, include_days_of_week=False)}\n"
 
     if EM.SHOW_DAYS_OF_WEEK:
         DBM.i("Adding user commit days-of-week info...")
