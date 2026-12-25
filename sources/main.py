@@ -171,7 +171,8 @@ async def get_waka_time_stats(repositories: Dict, commit_dates: Dict) -> str:
     if data is not None and EM.SHOW_EDITORS:
         DBM.i("Adding user editors info...")
         no_activity = FM.t("No Activity Tracked This Week")
-        edit_list = no_activity if len(data["data"]["editors"]) == 0 else make_list(data["data"]["editors"])
+        editors = data["data"]["editors"]
+        edit_list = no_activity if len(editors) == 0 else make_list(editors, top_num=len(editors))
         if EM.BAR_STYLE == "svg":
             stats += f"🔥 **{FM.t('Editors')}** \n\n{edit_list}\n\n"
         else:
