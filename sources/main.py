@@ -154,7 +154,11 @@ async def get_waka_time_stats(repositories: Dict, commit_dates: Dict) -> str:
 
         if EM.SHOW_OS:
             DBM.i("Adding user operating systems info...")
-            os_list = no_activity if len(data["data"]["operating_systems"]) == 0 else make_list(data["data"]["operating_systems"])
+            os_items = [
+                {**item, "name": "Agentic Linux - Omarchy"} if item.get("name") == "Linux" else item
+                for item in data["data"]["operating_systems"]
+            ]
+            os_list = no_activity if len(os_items) == 0 else make_list(os_items)
             stats += f"💻 {FM.t('operating system')}: \n{os_list}\n\n"
 
         if EM.BAR_STYLE == "svg":
